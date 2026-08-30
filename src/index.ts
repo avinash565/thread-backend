@@ -1,7 +1,7 @@
 import express from 'express' 
 import { ApolloServer } from '@apollo/server';
 import { expressMiddleware } from '@as-integrations/express5';
-
+import { prisma } from './lib/db.js';
 async function init() {
     
     const app = express();
@@ -16,12 +16,35 @@ async function init() {
         hello: String
         say(name: String): String
         }
+
+        type Mutation {
+         createUser(firstName: String!, lastName: String!, email: String!, password: String!): Boolean
+        }
         `, //Schema
 
         resolvers: {
             Query:{
                 hello: () => `hey there, i am a graphql server`,
                 say: (_, {name}: {name: string}) => `hey ${name}, how are you `
+            },
+            Mutation: {
+                createUser: async(_, {firstName, lastName, email, password}: 
+                    {firstName: string; 
+                    lastName: string; 
+                    email: string; 
+                    password: string }
+                    ) => {
+                        await prisma.user.create({
+                            data: {
+                                email,
+                                firstName,
+                                lastName,
+                                password,
+                                salt: "random_salt"
+                            }
+                        });
+                        return true;
+                    }
             }
         }
     })

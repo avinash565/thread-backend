@@ -1,0 +1,25 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User{
+  id String @id @default(uuid()) //primary
+  firstName String @map("first_name") //table ke andar first_name naam se hoga
+  lastName String @map("last_name")
+  profileImageURL String? @map("profile_image_url")
+  email String @unique
+  password String
+  salt String
+
+  @@map("users") //sql table mai iss model ka naam users hoga
+}
