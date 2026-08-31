@@ -1,0 +1,64 @@
+import { createHmac, randomBytes } from 'node:crypto'
+import Jwt  from 'jsonwebtoken'
+import { prisma } from "../lib/db.js"
+
+const JWT_SECRET = '&uperM@n@123'
+
+
+export interface CreateUserPayload {
+    firstName: string
+    lastName?: string
+    email: string
+    password: string
+}
+
+export interface GetUserTokenPayload {
+    email: string
+    password: string
+}
+
+class UserService {
+
+    private static generateHash(salt: string, password: string){
+        const hashedPassword = createHmac('sha256', salt).update(password).digest("hex");
+        return hashedPassword
+    }
+
+    public static createUser(payload: CreateUserPayload) {
+        const { firstName, lastName, email, password } = payload
+        const salt = randomBytes(32).toString("hex");
+        const hashedPassword = UserService.generateHash(salt,password);
+        return prisma.user.create({
+            data: {
+                firstName,
+                lastName: lastName || null,
+                email,
+                salt,
+                password: hashedPassword,
+            }
+        })
+    }
+
+    private static getUserByEmail(email: string) {
+        return prisma.user.findUnique({ where: { email } })
+    }
+
+    public static async getUserToken(payload: GetUserTokenPayload) {
+        const { email, password } = payload
+        const user = await UserService.getUserByEmail(email);
+
+        if(!user) throw new Error('User not found');
+
+        const userSalt = user.salt
+        const usersHashPassword = UserService.generateHash(userSalt,password);
+
+        if(usersHashPassword != user.password)
+            throw new Error('Incorrect Password')
+
+        //GENERATING TOKEN
+        const token = Jwt.sign({id: user.id, email: user.email}, JWT_SECRET)
+        return token
+    }
+}
+
+export default UserService

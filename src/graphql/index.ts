@@ -6,7 +6,7 @@ async function createAplloGraphqlServer() {
         const gqlServer = new ApolloServer({
          typeDefs: `
             type Query{
-              hello: String
+              ${User.queries}
             }
     
             type Mutation {

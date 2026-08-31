@@ -15,7 +15,7 @@ datasource db {
 model User{
   id String @id @default(uuid()) //primary
   firstName String @map("first_name") //table ke andar first_name naam se hoga
-  lastName String @map("last_name")
+  lastName String? @map("last_name")
   profileImageURL String? @map("profile_image_url")
   email String @unique
   password String
