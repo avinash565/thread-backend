@@ -1,64 +1,25 @@
-import express from 'express' 
-import { ApolloServer } from '@apollo/server';
+import express from 'express'
 import { expressMiddleware } from '@as-integrations/express5';
-import { prisma } from './lib/db.js';
+// import { prisma } from './lib/db.js';
+import createAplloGraphqlServer from './graphql/index.js';
+
 async function init() {
-    
+
     const app = express();
     const PORT = Number(process.env.PORT) || 8000
 
     app.use(express.json())
-    
-    //create graphql server
-    const gqlServer = new ApolloServer({
-        typeDefs: `
-        type Query{
-        hello: String
-        say(name: String): String
-        }
 
-        type Mutation {
-         createUser(firstName: String!, lastName: String!, email: String!, password: String!): Boolean
-        }
-        `, //Schema
 
-        resolvers: {
-            Query:{
-                hello: () => `hey there, i am a graphql server`,
-                say: (_, {name}: {name: string}) => `hey ${name}, how are you `
-            },
-            Mutation: {
-                createUser: async(_, {firstName, lastName, email, password}: 
-                    {firstName: string; 
-                    lastName: string; 
-                    email: string; 
-                    password: string }
-                    ) => {
-                        await prisma.user.create({
-                            data: {
-                                email,
-                                firstName,
-                                lastName,
-                                password,
-                                salt: "random_salt"
-                            }
-                        });
-                        return true;
-                    }
-            }
-        }
+
+    app.get('/', (req, res) => {
+        res.json({ message: "server is up and running" })
     })
 
-    //start the gql server
-    await gqlServer.start()
-    
-    app.get('/',(req,res)=>{
-        res.json({message: "server is up and running"})
-    })
-
+    const gqlServer = await createAplloGraphqlServer()
     app.use('/graphql', expressMiddleware(gqlServer));
-    
-    app.listen(PORT , () => console.log(`server started at port: ${PORT}`))
+
+    app.listen(PORT, () => console.log(`server started at port: ${PORT}`))
 
 }
 
