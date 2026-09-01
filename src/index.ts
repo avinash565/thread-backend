@@ -2,6 +2,7 @@ import express from 'express'
 import { expressMiddleware } from '@as-integrations/express5';
 // import { prisma } from './lib/db.js';
 import createAplloGraphqlServer from './graphql/index.js';
+import UserService from './services/user.js';
 
 async function init() {
 
@@ -17,7 +18,18 @@ async function init() {
     })
 
     const gqlServer = await createAplloGraphqlServer()
-    app.use('/graphql', expressMiddleware(gqlServer));
+    app.use('/graphql', expressMiddleware(gqlServer, {context: async ({req})=>{
+        // @ts-ignore
+        const token = req.headers['token'];
+
+        try {
+            const user = UserService.decodeJWTToken(token as string);
+            return { user };
+        } catch (error) {
+            return {};
+        }
+    } 
+}));
 
     app.listen(PORT, () => console.log(`server started at port: ${PORT}`))
 

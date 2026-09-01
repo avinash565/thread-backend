@@ -8,6 +8,16 @@ const queries = {
             password: payload.password,
         });
         return token
+    },
+    getCurrentLoggedInUser: async (_: any, parameters: any, context: any)=>{
+        if(context && context.user){
+            const id = context.user.id;
+            const user = await UserService.getUserById(id);
+            return user;
+        }else{
+
+            throw new Error('i dont know who are your??');
+        }
     }
 };
 const mutation = {

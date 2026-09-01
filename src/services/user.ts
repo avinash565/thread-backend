@@ -24,6 +24,10 @@ class UserService {
         return hashedPassword
     }
 
+    public static getUserById(id: string){
+        return prisma.user.findUnique({where: {id}});
+    }
+
     public static createUser(payload: CreateUserPayload) {
         const { firstName, lastName, email, password } = payload
         const salt = randomBytes(32).toString("hex");
@@ -58,6 +62,10 @@ class UserService {
         //GENERATING TOKEN
         const token = Jwt.sign({id: user.id, email: user.email}, JWT_SECRET)
         return token
+    }
+
+    public static decodeJWTToken(token: string) {
+        return Jwt.verify(token, JWT_SECRET);
     }
 }
 
